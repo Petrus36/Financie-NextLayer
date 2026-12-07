@@ -8,6 +8,8 @@ import { buildPayBySquareQrPayload } from "@/lib/pay-by-square-payload";
 type InvoicePdfData = {
   number: string;
   issuedAt: Date;
+  /** Dátum dodania; ak chýba, použije sa dátum vystavenia. */
+  deliveryDate?: Date | null;
   dueAt: Date;
   notes: string | null;
   items: { description: string; quantity: number; unit: string; unitPrice: number }[];
@@ -53,6 +55,7 @@ function money(amount: number) {
 
 function formatSkDate(date: Date) {
   return new Intl.DateTimeFormat("sk-SK", {
+    timeZone: "Europe/Bratislava",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -166,6 +169,7 @@ export async function buildInvoicePdf(data: InvoicePdfData) {
   draw(page, "FAKTÚRA", left, y, bold, 28);
   const meta = [
     ["Dátum vystavenia:", formatSkDate(data.issuedAt)],
+    ["Dátum dodania:", formatSkDate(data.deliveryDate ?? data.issuedAt)],
     ["Dátum splatnosti:", formatSkDate(data.dueAt)],
   ];
   meta.forEach(([label, value], i) => {
@@ -176,8 +180,10 @@ export async function buildInvoicePdf(data: InvoicePdfData) {
 
   y -= 22;
   draw(page, `č. ${data.number}`, left, y, font, 10, muted);
-  draw(page, "Variabilný symbol:", 330, y, font, 9, muted);
-  draw(page, data.number, right - font.widthOfTextAtSize(data.number, 9), y, font, 9, ink);
+  const vsY = y + 36 - meta.length * 15;
+  draw(page, "Variabilný symbol:", 330, vsY, font, 9, muted);
+  draw(page, data.number, right - font.widthOfTextAtSize(data.number, 9), vsY, font, 9, ink);
+  y = Math.min(y, vsY);
 
   y -= 36;
   draw(page, "DODÁVATEĽ", left, y, bold, 8, muted);

@@ -29,6 +29,7 @@ export async function GET(
   const bytes = await buildInvoicePdf({
     number: invoice.number,
     issuedAt: invoice.issuedAt,
+    deliveryDate: invoice.deliveryDate,
     dueAt: invoice.dueAt,
     notes: invoice.notes,
     items: invoice.items,

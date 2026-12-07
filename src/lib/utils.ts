@@ -13,8 +13,12 @@ export function formatCurrency(amount: number, currency = "EUR"): string {
   }).format(amount);
 }
 
+/** Server (Vercel) beží v UTC – dátumy vždy zobrazovať v slovenskom čase. */
+export const APP_TIME_ZONE = "Europe/Bratislava";
+
 export function formatDate(date: Date | string): string {
   return new Intl.DateTimeFormat("sk-SK", {
+    timeZone: APP_TIME_ZONE,
     day: "2-digit",
     month: "2-digit",
     year: "numeric",

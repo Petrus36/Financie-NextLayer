@@ -255,24 +255,24 @@ model InternalDocument {
 }
 
 model CompanySettings {
-  id              String  @id @default("main")
-  name            String  @default("NextLayer Studio s.r.o.")
-  ico             String?
-  dic             String?
-  icDph           String?
-  address         String?
-  city            String?
-  zip             String?
-  country         String  @default("Slovensko")
-  email           String?
-  phone           String?
-  iban            String?
-  bic             String?
-  bankName        String?
-  vatPayer        Boolean @default(false)
-  defaultDueDays  Int     @default(14)
-  notes           String?
-  updatedAt       DateTime @updatedAt
+  id             String   @id @default("main")
+  name           String   @default("NextLayer Studio s.r.o.")
+  ico            String?
+  dic            String?
+  icDph          String?
+  address        String?
+  city           String?
+  zip            String?
+  country        String   @default("Slovensko")
+  email          String?
+  phone          String?
+  iban           String?
+  bic            String?
+  bankName       String?
+  vatPayer       Boolean  @default(false)
+  defaultDueDays Int      @default(14)
+  notes          String?
+  updatedAt      DateTime @updatedAt
 }
 
 enum InvoiceStatus {
@@ -283,16 +283,18 @@ enum InvoiceStatus {
 }
 
 model Invoice {
-  id        String        @id @default(cuid())
-  number    String        @unique
-  status    InvoiceStatus @default(DRAFT)
-  issuedAt  DateTime      @default(now())
-  dueAt     DateTime
-  paidAt    DateTime?
-  notes     String?
-  total     Float
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  id           String        @id @default(cuid())
+  number       String        @unique
+  status       InvoiceStatus @default(DRAFT)
+  issuedAt     DateTime      @default(now())
+  /// Dátum dodania služby (pri fakturácii vopred napr. posledný deň obdobia). Ak chýba, na PDF sa použije dátum vystavenia.
+  deliveryDate DateTime?
+  dueAt        DateTime
+  paidAt       DateTime?
+  notes        String?
+  total        Float
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
   clientId   String
   client     Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
@@ -305,10 +307,10 @@ model Invoice {
 }
 
 model InvoiceItem {
-  id          String  @id @default(cuid())
+  id          String @id @default(cuid())
   description String
-  quantity    Float   @default(1)
-  unit        String  @default("ks")
+  quantity    Float  @default(1)
+  unit        String @default("ks")
   unitPrice   Float
 
   invoiceId String

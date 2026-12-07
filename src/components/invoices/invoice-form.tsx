@@ -41,6 +41,7 @@ export function InvoiceForm({
   initial?: {
     number?: string;
     issuedAt: string;
+    deliveryDate?: string;
     dueAt: string;
     notes: string;
     items: Line[];
@@ -106,13 +107,21 @@ export function InvoiceForm({
         používa sa aj ako variabilný symbol.
       </p>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <FormField label="Dátum vystavenia" htmlFor="issuedAt">
           <Input
             id="issuedAt"
             name="issuedAt"
             type="date"
             defaultValue={initial?.issuedAt ?? today}
+          />
+        </FormField>
+        <FormField label="Dátum dodania" htmlFor="deliveryDate">
+          <Input
+            id="deliveryDate"
+            name="deliveryDate"
+            type="date"
+            defaultValue={initial?.deliveryDate ?? ""}
           />
         </FormField>
         <FormField label="Splatnosť" htmlFor="dueAt">
@@ -124,6 +133,12 @@ export function InvoiceForm({
           />
         </FormField>
       </div>
+
+      <p className="-mt-3 text-xs text-muted">
+        Dátum dodania: ak ho nevyplníte, na faktúre bude rovnaký ako dátum vystavenia.
+        Pri faktúre vopred (napr. 1. 12. za december) zadajte posledný deň obdobia a
+        obdobie napíšte aj do textu položky.
+      </p>
 
       <FormField label="Poznámka na faktúre" htmlFor="notes">
         <Textarea

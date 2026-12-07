@@ -52,6 +52,7 @@ export default async function InvoiceDetailPage({
           </div>
           <p className="mt-1 text-sm text-muted">
             {invoice.client.name} · vystavená {formatDate(invoice.issuedAt)} ·
+            dodanie {formatDate(invoice.deliveryDate ?? invoice.issuedAt)} ·
             splatnosť {formatDate(invoice.dueAt)}
           </p>
           {invoice.income && (
@@ -170,6 +171,7 @@ export default async function InvoiceDetailPage({
               initial={{
                 number: invoice.number,
                 issuedAt: toDateInput(invoice.issuedAt),
+                deliveryDate: invoice.deliveryDate ? toDateInput(invoice.deliveryDate) : "",
                 dueAt: toDateInput(invoice.dueAt),
                 notes: invoice.notes ?? "",
                 items: invoice.items.map((item) => ({

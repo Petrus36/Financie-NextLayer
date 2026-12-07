@@ -47,6 +47,12 @@ export function formatInvoiceNumber(year: number, sequence: number) {
   return `${year}${String(sequence).padStart(3, "0")}`;
 }
 
+/** YYYY-MM-DD v slovenskom čase (toISOString by dátum uložený o 23:00 UTC posunul o deň). */
 export function toDateInput(date: Date) {
-  return new Date(date).toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Bratislava",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(date));
 }

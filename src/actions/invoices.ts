@@ -17,6 +17,16 @@ function revalidateFinance() {
   revalidatePath("/clients");
 }
 
+/** Posledný deň mesiaca o 12:00 UTC – v slovenskom čase je to vždy ten istý deň. */
+function lastDayOfMonth(date: Date) {
+  return new Date(Date.UTC(date.getFullYear(), date.getMonth() + 1, 0, 12));
+}
+
+function parseOptionalDate(value: FormDataEntryValue | null) {
+  const raw = String(value ?? "").trim();
+  return raw ? new Date(raw) : null;
+}
+
 function parseItems(formData: FormData) {
   const descriptions = formData.getAll("itemDescription").map(String);
   const quantities = formData.getAll("itemQuantity").map(String);
@@ -49,6 +59,7 @@ export async function createInvoice(formData: FormData) {
   const dueAt = formData.get("dueAt")
     ? new Date(String(formData.get("dueAt")))
     : addDays(issuedAt, 14);
+  const deliveryDate = parseOptionalDate(formData.get("deliveryDate"));
 
   if (!clientId) throw new Error("Vyberte klienta");
 
@@ -69,6 +80,7 @@ export async function createInvoice(formData: FormData) {
       projectId,
       notes,
       issuedAt,
+      deliveryDate,
       dueAt,
       total,
       status: "DRAFT",
@@ -94,6 +106,7 @@ export async function updateInvoice(id: string, formData: FormData) {
   const dueAt = formData.get("dueAt")
     ? new Date(String(formData.get("dueAt")))
     : invoice.dueAt;
+  const deliveryDate = parseOptionalDate(formData.get("deliveryDate"));
   const items = parseItems(formData);
 
   if (requestedNumber !== invoice.number) {
@@ -111,6 +124,7 @@ export async function updateInvoice(id: string, formData: FormData) {
         number: requestedNumber,
         notes,
         issuedAt,
+        deliveryDate,
         dueAt,
         total: invoiceItemsTotal(items),
         items: { create: items },
@@ -207,6 +221,8 @@ export async function createInvoiceFromTemplate(templateId: string) {
       clientId: template.clientId,
       templateId: template.id,
       issuedAt,
+      // mesačná služba platená vopred → dodanie = posledný deň mesiaca
+      deliveryDate: lastDayOfMonth(issuedAt),
       dueAt,
       total: invoiceItemsTotal(items),
       status: "DRAFT",
@@ -357,6 +373,7 @@ export async function issueActiveTemplatesThisMonth() {
         clientId: template.clientId,
         templateId: template.id,
         issuedAt,
+        deliveryDate: lastDayOfMonth(issuedAt),
         dueAt: addDays(issuedAt, template.dueDays || company.defaultDueDays),
         total: invoiceItemsTotal(items),
         status: "DRAFT",
